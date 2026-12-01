@@ -10,6 +10,8 @@ public class MimirApiClientConfiguration {
     @Value("${mimir.api.url}")
     private String mimirUrl;
 
+
+
     @Bean
     public RestClient mimir() {
         RestClient restClient = RestClient.builder()
