@@ -23,7 +23,7 @@ import org.springframework.context.annotation.Configuration;
 @RequiredArgsConstructor
 public class JDAClientConfiguration {
 
-    @Value("${mimir.discord.bot.token}")
+    @Value("${discord.bot.token}")
     private String token;
 
     @Value("${discord.guild.id}")
