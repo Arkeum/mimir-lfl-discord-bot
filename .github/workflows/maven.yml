@@ -20,6 +20,8 @@ jobs:
         run: chmod +x mvnw
 
       - name: Build and test
+        env:
+          DISCORD_API_KEY: ${{ secrets.DISCORD_API_KEY }}
         run: ./mvnw verify -B
 
   image:
