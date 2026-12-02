@@ -8,5 +8,5 @@ import org.springframework.web.client.RestClient;
 @AllArgsConstructor
 @Component
 public class MimirApiClient {
-    private final RestClient mimir;
+    private final RestClient mimirClient;
 }
