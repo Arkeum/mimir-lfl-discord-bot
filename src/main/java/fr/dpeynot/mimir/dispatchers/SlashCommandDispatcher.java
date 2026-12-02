@@ -26,7 +26,7 @@ public class SlashCommandDispatcher extends ListenerAdapter {
     public void initCommandRegistry() {
         for (Map.Entry<String,Object> entry : context.getBeansWithAnnotation(SlashCommand.class).entrySet()) {
             if (!(entry.getValue() instanceof ISlashCommand)) continue;
-            SlashCommand cmd = ((ITextCommand) entry.getValue()).getClass().getAnnotation(SlashCommand.class);
+            SlashCommand cmd = ((ISlashCommand) entry.getValue()).getClass().getAnnotation(SlashCommand.class);
 
             if (cmd.command().isEmpty()) continue;
             commandRegistry.put(cmd.command(), (ISlashCommand) entry.getValue());

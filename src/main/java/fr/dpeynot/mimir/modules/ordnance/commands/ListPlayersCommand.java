@@ -31,12 +31,23 @@ import org.springframework.stereotype.Component;
 public class ListPlayersCommand implements ITextCommand, ISlashCommand {
 
     public void execute(MessageReceivedEvent event) {
+        String response = String.format("[%s - Text] Request from: %s; Request parameter: %s",
+                event.getChannel(),
+                event.getAuthor(),
+                event.getMessage()
+        );
+
         MessageChannel channel = event.getChannel();
-        channel.sendMessage("Hello").queue();
+        channel.sendMessage(response).queue();
     }
 
     public void execute(SlashCommandInteractionEvent event) {
-        event.getInteraction().reply("Hello").queue();
+        String response = String.format("[%s - Slash] Request from: %s; Request parameter: %s",
+                event.getChannel(),
+                event.getMember(),
+                event.getOption("channel")
+        );
+        event.getInteraction().reply(response).queue();
     }
 
 }
