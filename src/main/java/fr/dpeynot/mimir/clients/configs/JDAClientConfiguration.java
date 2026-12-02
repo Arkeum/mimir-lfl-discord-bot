@@ -1,17 +1,16 @@
 package fr.dpeynot.mimir.clients.configs;
 
-import fr.dpeynot.mimir.annotations.Command;
+import fr.dpeynot.mimir.annotations.SlashCommand;
 import fr.dpeynot.mimir.annotations.Option;
-import fr.dpeynot.mimir.annotations.Options;
-import fr.dpeynot.mimir.interfaces.ICommand;
-import fr.dpeynot.mimir.modules.CommandDispatcher;
-import jakarta.annotation.PostConstruct;
+import fr.dpeynot.mimir.dispatchers.SlashCommandDispatcher;
+import fr.dpeynot.mimir.interfaces.ISlashCommand;
+import fr.dpeynot.mimir.interfaces.ITextCommand;
+import fr.dpeynot.mimir.dispatchers.MessageCommandDispatcher;
 import lombok.RequiredArgsConstructor;
 import net.dv8tion.jda.api.JDA;
 import net.dv8tion.jda.api.JDABuilder;
 import net.dv8tion.jda.api.entities.Activity;
 import net.dv8tion.jda.api.interactions.commands.build.Commands;
-import net.dv8tion.jda.api.interactions.commands.build.OptionData;
 import net.dv8tion.jda.api.interactions.commands.build.SlashCommandData;
 import net.dv8tion.jda.api.requests.GatewayIntent;
 import net.dv8tion.jda.api.requests.restaction.CommandListUpdateAction;
@@ -32,7 +31,9 @@ public class JDAClientConfiguration {
     @Value("${discord.status}")
     private String status;
 
-    private final CommandDispatcher commandDispatcher;
+    private final MessageCommandDispatcher messageEventDispatcher;
+
+    private final SlashCommandDispatcher slashCommandDispatcher;
 
     @Bean
     public JDA jdaClient() throws InterruptedException{
@@ -40,28 +41,29 @@ public class JDAClientConfiguration {
         JDA discordApplication = JDABuilder.createDefault(token)
                 .enableIntents(GatewayIntent.MESSAGE_CONTENT)
                 .setActivity(Activity.playing(status))
-                .addEventListeners(commandDispatcher)
+                .addEventListeners(messageEventDispatcher)
+                .addEventListeners(slashCommandDispatcher)
                 .build();
         discordApplication.awaitReady();
 
-        registerCommands(discordApplication);
+        registerSlashCommands(discordApplication);
 
         return discordApplication;
 
     }
 
-    public void registerCommands(JDA jdaClient) {
+    public void registerSlashCommands(JDA jdaClient) {
         CommandListUpdateAction commands = jdaClient.getGuildById(guildId).updateCommands();
 
-        for (ICommand cmd : commandDispatcher.getCommandRegistry().values()) {
-            Command command = cmd.getClass().getAnnotation(Command.class);
-            SlashCommandData slashCommand = Commands.slash(command.command(), command.description());
+        for (ISlashCommand cmd : slashCommandDispatcher.getCommandRegistry().values()) {
+            SlashCommand slashCommand = cmd.getClass().getAnnotation(SlashCommand.class);
+            SlashCommandData slashCommandData = Commands.slash(slashCommand.command(), slashCommand.description());
 
             for (Option option : cmd.getClass().getAnnotationsByType(Option.class)) {
-                slashCommand.addOption(option.type(), option.name(), option.description(), option.required());
+                slashCommandData.addOption(option.type(), option.name(), option.description(), option.required());
             }
 
-            commands.addCommands(slashCommand);
+            commands.addCommands(slashCommandData);
         }
         commands.queue();
     }
