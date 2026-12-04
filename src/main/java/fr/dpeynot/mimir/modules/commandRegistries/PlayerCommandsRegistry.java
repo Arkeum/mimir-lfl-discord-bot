@@ -3,7 +3,7 @@ package fr.dpeynot.mimir.modules.commandRegistries;
 import fr.dpeynot.mimir.definitions.slashCommand.Option;
 import fr.dpeynot.mimir.definitions.slashCommand.SlashCommand;
 import fr.dpeynot.mimir.exceptions.IncorrectOptionTypeException;
-import fr.dpeynot.mimir.exceptions.NullCommandOptionException;
+import fr.dpeynot.mimir.exceptions.MissingOptionException;
 import lombok.AllArgsConstructor;
 import lombok.NonNull;
 import net.dv8tion.jda.api.entities.Member;
@@ -15,7 +15,7 @@ import net.dv8tion.jda.api.interactions.commands.OptionType;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDate;
-import java.util.Arrays;
+import java.util.List;
 import java.util.stream.Collectors;
 
 @AllArgsConstructor
@@ -29,32 +29,36 @@ public class PlayerCommandsRegistry implements RegistryInterface {
                     @Option(
                             name = "channel",
                             description = "The voice channel to list players from",
-                            type = OptionType.CHANNEL
+                            type = OptionType.CHANNEL,
+                            required = true
                     )
             }
     )
-    public void ListPlayersConnectedToVoiceChannel(@NonNull SlashCommandInteractionEvent event) {
+    public void listPlayersConnectedToVoiceChannel(@NonNull SlashCommandInteractionEvent event) {
         OptionMapping channelOption = event.getOption("channel");
         if (channelOption == null)
-            throw new NullCommandOptionException("Channel option is null");
+            event.reply("Channel option is needed").setEphemeral(true).queue();
 
         if (!channelOption.getAsChannel().getType().isAudio())
-            throw new IncorrectOptionTypeException("The channel option must be a voice channel");
+            event.reply("The channel should be a voice channel").setEphemeral(true).queue();
 
-        event.deferReply().queue();
-        InteractionHook hook = event.getHook();
+        event.deferReply().queue( hook -> {
+            AudioChannel channel = channelOption.getAsChannel().asAudioChannel();
+            LocalDate date = LocalDate.now();
+            List<Member> members = channel.getMembers();
 
-        AudioChannel channel = channelOption.getAsChannel().asAudioChannel();
+            if (members.isEmpty()) {
+                String response = String.format("**Aucun joueur connecté au salon %s**", channel.getAsMention());
+                hook.sendMessage(response).queue();
+                return;
+            }
 
-        LocalDate date = LocalDate.now();
-
-        String formattedPlayers = channel.getMembers().stream()
-                .map(Member::getEffectiveName)
-                .collect(Collectors.joining("\n"));
-        String response = String.format("**Intendance du %1$td/%1$tm/%1$tY:**\n\n%2$s", date,formattedPlayers);
-
-
-        hook.sendMessage(response).queue();
+            String formattedPlayers = members.stream()
+                    .map(Member::getEffectiveName)
+                    .collect(Collectors.joining("\n"));
+            String response = String.format("**Intendance du %1$td/%1$tm/%1$tY:**\n\n%2$s", date,formattedPlayers);
+            hook.sendMessage(response).queue();
+        });
     }
 
 }

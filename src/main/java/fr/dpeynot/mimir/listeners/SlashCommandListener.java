@@ -1,5 +1,6 @@
 package fr.dpeynot.mimir.listeners;
 
+import fr.dpeynot.mimir.definitions.listeners.Listener;
 import fr.dpeynot.mimir.definitions.slashCommand.SlashCommand;
 import fr.dpeynot.mimir.definitions.slashCommand.SlashCommandDefinition;
 import fr.dpeynot.mimir.modules.commandRegistries.RegistryInterface;
@@ -21,6 +22,7 @@ import java.util.function.Consumer;
 
 @Component
 @RequiredArgsConstructor
+@Listener
 public class SlashCommandListener extends ListenerAdapter {
     private final ApplicationContext context;
 
