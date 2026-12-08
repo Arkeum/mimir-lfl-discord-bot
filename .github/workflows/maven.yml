@@ -1,5 +1,8 @@
 name: Mimir Discord Bot CI
-on: [push]
+on:
+  push:
+    branches: [ develop ]
+
 env:
   IMAGE: quay.io/arkeum/mimir-discord-app
   
