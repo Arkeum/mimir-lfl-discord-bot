@@ -1,19 +1,28 @@
 package fr.dpeynot.mimir.entities;
 
-
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.OneToMany;
+import lombok.Getter;
+import lombok.Setter;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.mapping.Document;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-@Entity
+@Document("guilds")
+@Getter
 public class GuildEntity {
     @Id
     private Long guildId;
 
-    @OneToMany(mappedBy = "guildId", orphanRemoval = true)
-    private Set<GuildChannelEntity> guildAttendanceRegisteredChannel;
+    private Set<Long> guildAttendanceRegisteredChannel = new HashSet<>();
+
+    public void registerAttendanceChannel(Long channelId) {
+        guildAttendanceRegisteredChannel.add(channelId);
+    }
+
+    public void unregisterAttendanceChannel(Long channelId) {
+        guildAttendanceRegisteredChannel.remove(channelId);
+    }
 }
