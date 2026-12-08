@@ -1,0 +1,58 @@
+name: Mimir Discord Bot CI
+on:
+  push:
+    branches: [ master ]
+
+env:
+  IMAGE: quay.io/arkeum/mimir-discord-app
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Set up JDK 27
+        uses: actions/setup-java@v5
+        with:
+          java-version: 27
+          distribution: temurin
+          cache: maven
+
+      - name: Make Maven wrapper executable
+        run: chmod +x mvnw
+
+      - name: Build and test
+        env:
+          DISCORD_API_TOKEN: ${{ secrets.DISCORD_API_KEY }}
+          DISCORD_STATUS: "Running tests"
+        run: ./mvnw verify -B
+
+  image:
+    needs: test
+    strategy:
+      matrix:
+        include:
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Login to Quay.io
+        uses: docker/login-action@v3
+        with:
+          registry: quay.io
+          username: ${{ secrets.QUAY_USERNAME }}
+          password: ${{ secrets.QUAY_PASSWORD }}
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Build and export to Docker
+        uses: docker/build-push-action@v7
+        with:
+          push: true
+          tags: ${{ env.IMAGE }}:latest
+
